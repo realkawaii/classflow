@@ -30,12 +30,8 @@
         h1 { margin: 0; font-size: 2rem; color: var(--primary); letter-spacing: 1px; }
         .subtitle { font-size: 0.9rem; color: #7f8c8d; margin-top: 5px; }
         
-        /* Connection Status Indicator */
         #status-indicator {
-            font-size: 0.8rem;
-            margin-top: 5px;
-            font-weight: bold;
-            color: #95a5a6;
+            font-size: 0.8rem; margin-top: 5px; font-weight: bold; color: #95a5a6;
         }
         .status-online { color: #2ecc71 !important; }
         .status-offline { color: #e74c3c !important; }
@@ -45,14 +41,8 @@
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 15px;
-            margin-bottom: 30px;
-            position: sticky;
-            top: 0;
-            z-index: 100;
+            margin-bottom: 20px;
             background: var(--bg);
-            padding-bottom: 10px;
-            border-bottom: 2px solid #e1e4e8;
-            padding-top: 10px;
         }
 
         .stat-card {
@@ -62,18 +52,37 @@
             box-shadow: 0 4px 6px rgba(0,0,0,0.05);
             text-align: center;
             border-left: 6px solid gray;
-            transition: transform 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
         }
-        .stat-card:hover { transform: translateY(-2px); }
         .stat-card.c104 { border-left-color: var(--class-104); }
         .stat-card.c203 { border-left-color: var(--class-203); }
         .stat-card.c204 { border-left-color: var(--class-204); }
 
         .stat-title { font-size: 1.1rem; font-weight: bold; margin-bottom: 5px; color: #555; }
-        .stat-number { font-size: 2.8rem; font-weight: 800; color: var(--primary); line-height: 1.2; }
-        .stat-desc { font-size: 0.85rem; color: #888; margin-top: 5px; }
+        
+        .stat-number-group {
+            margin: 10px 0;
+        }
+        .stat-number { font-size: 2.8rem; font-weight: 800; color: var(--primary); line-height: 1; }
+        .stat-unit { font-size: 1rem; color: #7f8c8d; font-weight: normal; margin-left: 2px; }
+        
+        /* Week Indicator Style */
+        .stat-weeks {
+            background-color: #eef2f7;
+            color: var(--primary);
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
 
-        /* Table */
+        .stat-desc { font-size: 0.85rem; color: #888; margin-top: auto; }
+
+        /* Table & Grid Layout */
         .schedule-container {
             max-width: 1000px;
             margin: 0 auto;
@@ -84,12 +93,15 @@
             border: 1px solid #eee;
         }
 
-        .day-row {
+        .grid-layout {
             display: grid;
-            grid-template-columns: 1.5fr 1fr 1fr 1fr;
-            border-bottom: 1px solid #f1f1f1;
-            padding: 12px 20px;
+            grid-template-columns: minmax(140px, 1.5fr) 1fr 1fr 1fr;
             align-items: center;
+        }
+
+        .day-row {
+            border-bottom: 1px solid #f1f1f1;
+            padding: 12px 10px;
         }
         .day-row:last-child { border-bottom: none; }
         
@@ -98,13 +110,27 @@
             color: white;
             font-weight: 600;
             position: sticky;
-            top: 135px;
+            top: 0; 
             z-index: 90;
             font-size: 1rem;
+            padding: 15px 10px;
+            text-align: center;
+        }
+        
+        .day-row.header > div:first-child {
+            text-align: left; 
+            padding-left: 10px;
         }
 
-        .date-col { font-weight: bold; display: flex; flex-direction: column; color: #444; }
+        .date-col { 
+            font-weight: bold; 
+            display: flex; 
+            flex-direction: column; 
+            color: #444; 
+            padding-left: 10px;
+        }
         .date-col .desc { font-size: 0.8rem; font-weight: normal; margin-top: 4px; }
+        
         .class-col { display: flex; justify-content: center; align-items: center; }
 
         /* Indicators */
@@ -133,6 +159,7 @@
         .val-display { width: 35px; text-align: center; font-weight: bold; font-size: 1.1rem; }
         .val-display.zero { color: #dcdcdc; }
         .val-display.has-class { color: var(--primary); }
+        
         .loading-overlay {
             position: fixed; top:0; left:0; width:100%; height:100%;
             background: rgba(255,255,255,0.8); z-index: 999;
@@ -141,11 +168,11 @@
         }
 
         @media (max-width: 600px) {
-            .dashboard { position: static; padding-top: 0; }
-            .day-row.header { top: 0; }
-            .stat-number { font-size: 2rem; }
+            .stat-number { font-size: 2.2rem; }
             h1 { font-size: 1.5rem; }
-            .day-row { padding: 10px 10px; grid-template-columns: 1.2fr 1fr 1fr 1fr; }
+            .grid-layout { grid-template-columns: 1.2fr 1fr 1fr 1fr; }
+            .val-display { width: 20px; font-size: 1rem; }
+            .btn-adj { width: 22px; height: 22px; }
         }
     </style>
 </head>
@@ -162,17 +189,16 @@
     <div class="dashboard" id="dashboard"></div>
 
     <div class="schedule-container">
-        <div class="day-row header">
+        <div class="day-row header grid-layout">
             <div>日期</div>
-            <div style="text-align: center;">一年四班</div>
-            <div style="text-align: center;">二年三班</div>
-            <div style="text-align: center;">二年四班</div>
+            <div>一年四班</div>
+            <div>二年三班</div>
+            <div>二年四班</div>
         </div>
         <div id="schedule-list"></div>
     </div>
 
 <script type="module">
-    // --- Firebase Setup ---
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
@@ -188,13 +214,10 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    
-    // 定義資料庫存儲位置 (Collection: schedules, Document: teacher_data)
     const docRef = doc(db, "schedules", "teacher_data");
 
-    // --- 全域變數與設定 ---
     const classes = ['104', '203', '204'];
-    let adjustments = {}; // 存放調整數據
+    let adjustments = {}; 
     let isDataLoaded = false;
 
     // 日期範圍 (2026)
@@ -219,61 +242,43 @@
         { name: '第三次段考', start: '2026-06-29', end: '2026-06-30' }
     ];
 
-    // --- Firebase 監聽 (即時同步) ---
-    const statusDiv = document.getElementById('status-indicator');
-    const loadingDiv = document.getElementById('loading');
-
-    // 監聽資料庫變動
     onSnapshot(docRef, (docSnap) => {
         if (docSnap.exists()) {
             adjustments = docSnap.data();
-            console.log("Data synced from cloud");
         } else {
-            console.log("No data found, starting fresh.");
             adjustments = {}; 
         }
-        
-        // 更新 UI
         isDataLoaded = true;
-        loadingDiv.style.display = 'none';
-        statusDiv.innerText = "☁️ 已同步至雲端";
-        statusDiv.className = "status-online";
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('status-indicator').innerText = "☁️ 已同步至雲端";
+        document.getElementById('status-indicator').className = "status-online";
         render();
     }, (error) => {
         console.error("Sync failed:", error);
-        statusDiv.innerText = "⚠️ 無法連線 (請檢查權限)";
-        statusDiv.className = "status-offline";
-        // 即使離線也嘗試渲染
+        document.getElementById('status-indicator').innerText = "⚠️ 無法連線";
+        document.getElementById('status-indicator').className = "status-offline";
         if(!isDataLoaded) {
-            loadingDiv.style.display = 'none';
+            document.getElementById('loading').style.display = 'none';
             render();
         }
     });
 
-    // --- 核心邏輯函式 ---
-
-    // 將 Firebase 寫入功能掛載到 window 以便 HTML onclick 使用
     window.adjust = async function(dateStr, classId, delta) {
         if (!isDataLoaded) return;
-
         const key = `${dateStr}_${classId}`;
         const currentAdj = adjustments[key] || 0;
         const newVal = currentAdj + delta;
         
-        // 1. 本地樂觀更新 (Optimistic UI Update) - 讓使用者覺得反應很快
-        adjustments[key] = newVal;
-        render();
-        statusDiv.innerText = "☁️ 儲存中...";
+        adjustments[key] = newVal; 
+        render(); 
+        document.getElementById('status-indicator').innerText = "☁️ 儲存中...";
 
-        // 2. 寫入 Firebase
         try {
-            // 使用 merge: true 確保不會覆蓋掉其他日期的資料
             await setDoc(docRef, { [key]: newVal }, { merge: true });
-            // 成功後 onSnapshot 會再次觸發確認，這裡先不需做什麼
         } catch (e) {
             console.error("Save failed", e);
-            statusDiv.innerText = "⚠️ 儲存失敗";
-            alert("儲存失敗，請檢查網路或權限設定");
+            document.getElementById('status-indicator').innerText = "⚠️ 儲存失敗";
+            alert("儲存失敗，請檢查網路");
         }
     };
 
@@ -308,11 +313,9 @@
         if (getExamInfo(dateStr)) return lessons;
         if (isHoliday(dateStr)) return lessons;
 
-        // 正課
         if ([1, 2, 3, 5].includes(dayOfWeek)) {
             lessons['104'] += 1; lessons['203'] += 1; lessons['204'] += 1;
         }
-        // 第八節
         if (date >= period8Start && date <= period8End) {
             if (dayOfWeek === 1) lessons['104'] += 1;
             if (dayOfWeek === 4) lessons['203'] += 1;
@@ -329,19 +332,41 @@
         list.innerHTML = '';
 
         let totals = { '104': 0, '203': 0, '204': 0 };
-        const todayStr = getFormattedDate(new Date());
+        const today = new Date();
+        today.setHours(0,0,0,0);
+        const todayStr = getFormattedDate(today);
         const currentTarget = getTargetExam(todayStr);
 
-        let currentDate = new Date(startDate);
-        while (currentDate <= endDate) {
-            const dateStr = getFormattedDate(currentDate);
-            const dayOfWeek = currentDate.getDay();
+        // 計算剩餘週數
+        let weeksLeftHtml = '';
+        if (currentTarget.targetDate) {
+            const targetDateObj = new Date(currentTarget.targetDate);
+            targetDateObj.setHours(0,0,0,0);
+            
+            const diffTime = targetDateObj - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            // 天數 -> 週數
+            const weeks = Math.ceil(diffDays / 7);
+            
+            if (weeks > 0) {
+                // 這裡修改：移除 "剩約"
+                weeksLeftHtml = `<div class="stat-weeks">${weeks} 週</div>`;
+            } else {
+                weeksLeftHtml = `<div class="stat-weeks">本週段考</div>`;
+            }
+        }
+
+        let loopDate = new Date(startDate);
+        while (loopDate <= endDate) {
+            const dateStr = getFormattedDate(loopDate);
+            const dayOfWeek = loopDate.getDay();
             const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
             
             if (dayOfWeek !== 0 && dayOfWeek !== 6) {
                 const holidayName = isHoliday(dateStr);
                 const examName = getExamInfo(dateStr);
-                const baseLessons = getStandardLessons(currentDate);
+                const baseLessons = getStandardLessons(loopDate);
                 
                 let dayLessons = {};
                 classes.forEach(c => {
@@ -355,42 +380,44 @@
                     }
                 });
 
-                const row = document.createElement('div');
-                row.className = `day-row ${holidayName ? 'holiday-row' : ''} ${examName ? 'exam-row' : ''} ${dateStr === todayStr ? 'today-row' : ''}`;
-                
-                let dateHtml = `
-                    <div class="date-col">
-                        <span>${currentDate.getMonth()+1}/${currentDate.getDate()} (${weekDays[dayOfWeek]})</span>
-                        <div class="desc">
-                            ${holidayName ? `<span class="tag holiday">${holidayName}</span>` : ''}
-                            ${examName ? `<span class="tag exam">${examName}</span>` : ''}
-                        </div>
-                    </div>
-                `;
-
-                let classesHtml = '';
-                classes.forEach(c => {
-                    const count = dayLessons[c];
-                    const activeClass = count > 0 ? 'has-class' : 'zero';
-                    classesHtml += `
-                        <div class="class-col">
-                            <div class="count-ctrl">
-                                <button class="btn-adj" onclick="adjust('${dateStr}', '${c}', -1)">-</button>
-                                <div class="val-display ${activeClass}">${count}</div>
-                                <button class="btn-adj" onclick="adjust('${dateStr}', '${c}', 1)">+</button>
+                if (loopDate >= today) {
+                    const row = document.createElement('div');
+                    row.className = `day-row grid-layout ${holidayName ? 'holiday-row' : ''} ${examName ? 'exam-row' : ''} ${dateStr === todayStr ? 'today-row' : ''}`;
+                    
+                    let dateHtml = `
+                        <div class="date-col">
+                            <span>${loopDate.getMonth()+1}/${loopDate.getDate()} (${weekDays[dayOfWeek]})</span>
+                            <div class="desc">
+                                ${holidayName ? `<span class="tag holiday">${holidayName}</span>` : ''}
+                                ${examName ? `<span class="tag exam">${examName}</span>` : ''}
                             </div>
                         </div>
                     `;
-                });
 
-                row.innerHTML = dateHtml + classesHtml;
-                list.appendChild(row);
+                    let classesHtml = '';
+                    classes.forEach(c => {
+                        const count = dayLessons[c];
+                        const activeClass = count > 0 ? 'has-class' : 'zero';
+                        classesHtml += `
+                            <div class="class-col">
+                                <div class="count-ctrl">
+                                    <button class="btn-adj" onclick="adjust('${dateStr}', '${c}', -1)">-</button>
+                                    <div class="val-display ${activeClass}">${count}</div>
+                                    <button class="btn-adj" onclick="adjust('${dateStr}', '${c}', 1)">+</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    row.innerHTML = dateHtml + classesHtml;
+                    list.appendChild(row);
+                }
             }
-            currentDate.setDate(currentDate.getDate() + 1);
+            loopDate.setDate(loopDate.getDate() + 1);
         }
 
         const dashTitle = currentTarget.targetDate 
-            ? `距離 ${currentTarget.name} (${currentTarget.targetDate.slice(5)}) 還有` 
+            ? `目標：${currentTarget.name} (${currentTarget.targetDate.slice(5)})` 
             : "本學期課程已結束";
 
         classes.forEach(c => {
@@ -399,7 +426,10 @@
             let classNameStr = c === '104' ? '一年四班' : (c === '203' ? '二年三班' : '二年四班');
             card.innerHTML = `
                 <div class="stat-title">${classNameStr}</div>
-                <div class="stat-number">${totals[c]}</div>
+                <div class="stat-number-group">
+                    <span class="stat-number">${totals[c]}</span><span class="stat-unit">節</span>
+                </div>
+                ${weeksLeftHtml}
                 <div class="stat-desc">${dashTitle}</div>
             `;
             dashboard.appendChild(card);
